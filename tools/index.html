@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>여행 계산기 · 숙소 골라주는 펭귄 🐧</title>
+<meta name="description" content="환전 수수료·여행 경비·호텔 총액 계산기">
+<style>
+/* ── 색 이름표: 여기만 바꾸면 페이지 전체 색이 바뀐다 ── */
+:root{
+  --bg:#f3f3f3;           /* 페이지 바탕·따라오는 버튼 줄 바탕 */
+  --card:#ffffff;         /* 호텔 카드·계산기 칸 */
+  --text:#2b2b2b;         /* 글자 */
+  --sub:#6f6f6f;          /* 흐린 글자(동네·안내) */
+  --line:#dcdcdc;         /* 구분선 */
+  --input:#fafafa;        /* 계산기 입력칸 */
+  --shadow:rgba(0,0,0,.07); /* 카드 그림자 */
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.w{max-width:480px;margin:0 auto;padding:0 0 40px}
+.back{display:inline-block;margin:14px 18px 0;color:var(--sub);font-size:13.5px;text-decoration:none}
+.tools{padding:0 18px}
+.tools h2{font-size:20px;margin:10px 0 10px}
+.tool{background:var(--card);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:0 1px 8px var(--shadow)}
+.tool h3{font-size:16px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--sub)}
+.grid input,.grid select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--input);color:var(--text);font-size:15px}
+.out{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line);font-size:14px}
+.out dt{color:var(--sub)}
+.out dd{margin:0;text-align:right;font-weight:700}
+.out dd.big{font-size:17px}
+.tool .hint{color:var(--sub);font-size:12px;line-height:1.55;margin:10px 0 0}
+</style></head><body><div class="w">
+
+<a class="back" href="../">← 처음으로</a>
+
+<section class="tools" id="tools">
+<h2>🧰 여행 계산기</h2>
+<div class="tool">
+<h3>💱 환전 수수료 계산기</h3>
+<div class="grid">
+<label>바꿀 원화<input id="x-krw" type="number" value="1000000" min="0" step="10000"></label>
+<label>통화<select id="x-cur">
+<option value="USD|1380|달러">미국 달러 (USD)</option>
+<option value="JPY|900|엔화">일본 엔화 (JPY, 100엔 기준)</option>
+<option value="EUR|1490|유로">유로 (EUR)</option>
+<option value="CNY|190|위안">중국 위안 (CNY)</option>
+<option value="TWD|43|대만달러">대만 달러 (TWD)</option>
+<option value="THB|40|바트">태국 바트 (THB)</option>
+<option value="VND|5.4|동">베트남 동 (VND, 100동 기준)</option>
+</select></label>
+<label>기준 환율 (원)<input id="x-base" type="number" value="1380" step="0.01"></label>
+<label>은행 스프레드 (%)<input id="x-spread" type="number" value="1.75" step="0.05"></label>
+<label>환전 우대율 (%)<input id="x-prefer" type="number" value="80" min="0" max="100" step="10"></label>
+</div>
+<dl class="out">
+<dt>적용 환율</dt><dd id="x-rate">–</dd>
+<dt>실제 수수료</dt><dd id="x-fee">–</dd>
+<dt>받는 외화</dt><dd id="x-got">–</dd>
+<dt>우대 없을 때</dt><dd id="x-noprefer">–</dd>
+<dt>우대금액 절약</dt><dd id="x-saved">–</dd>
+</dl>
+<p class="hint">적용 환율 = 기준 환율 × (1 + 스프레드 × (1 − 우대율)). 기준 환율·스프레드는 예시 값이라, 은행·환전소에서 본 값으로 바꿔 넣으면 더 정확해요. 엔화·동은 100엔·100동 단위로 나와요.</p>
+</div>
+<div class="tool">
+<h3>🧳 여행 경비 계산기</h3>
+<div class="grid">
+<label>인원<input id="b-p" type="number" value="2" min="1" step="1"></label>
+<label>숙박 (박)<input id="b-n" type="number" value="3" min="0" step="1"></label>
+<label>항공 (1인, 원)<input id="b-air" type="number" value="400000" min="0" step="10000"></label>
+<label>숙박 (1박, 원)<input id="b-hotel" type="number" value="100000" min="0" step="10000"></label>
+<label>식비 (1일 1인, 원)<input id="b-food" type="number" value="50000" min="0" step="5000"></label>
+<label>교통 (1일 1인, 원)<input id="b-move" type="number" value="20000" min="0" step="5000"></label>
+<label>관광·기타 (1일 1인, 원)<input id="b-etc" type="number" value="30000" min="0" step="5000"></label>
+</div>
+<dl class="out">
+<dt>항공 합계</dt><dd id="b-oAir">–</dd>
+<dt>숙박 합계</dt><dd id="b-oHotel">–</dd>
+<dt>현지 체류 합계</dt><dd id="b-oLocal">–</dd>
+<dt>총 경비</dt><dd id="b-oTotal" class="big">–</dd>
+<dt>1인당</dt><dd id="b-oPer">–</dd>
+<dt>1일 평균 (전체)</dt><dd id="b-oDay">–</dd>
+</dl>
+<p class="hint">현지 체류 = (식비 + 교통 + 관광·기타) × 인원 × 일수. 일수는 숙박 + 1일로 계산해요.</p>
+</div>
+<div class="tool">
+<h3>🏨 호텔 총액 계산기</h3>
+<div class="grid">
+<label>1박 요금 (원)<input id="h-price" type="number" value="150000" min="0" step="10000"></label>
+<label>숙박 (박)<input id="h-nights" type="number" value="3" min="1" step="1"></label>
+<label>객실 수<input id="h-rooms" type="number" value="1" min="1" step="1"></label>
+<label>세금·봉사료 (%)<input id="h-tax" type="number" value="10" min="0" step="0.5"></label>
+<label>추가 요금 (리조트피 등, 원)<input id="h-extra" type="number" value="0" min="0" step="10000"></label>
+<label>인원<input id="h-guests" type="number" value="2" min="1" step="1"></label>
+</div>
+<dl class="out">
+<dt>숙박 소계</dt><dd id="h-oSub">–</dd>
+<dt>세금·봉사료</dt><dd id="h-oTax">–</dd>
+<dt>추가 요금</dt><dd id="h-oExtra">–</dd>
+<dt>결제 총액</dt><dd id="h-oTotal" class="big">–</dd>
+<dt>1박 평균</dt><dd id="h-oAvg">–</dd>
+<dt>1인당</dt><dd id="h-oPer">–</dd>
+<dt>표시가 대비</dt><dd id="h-oDiff">–</dd>
+</dl>
+<p class="hint">세금·봉사료는 숙박 소계에만 붙이고, 추가 요금은 전체 1회로 계산해요. 세율·추가 요금은 숙소마다 달라서 예약 화면에서 확인하세요.</p>
+</div>
+</section>
+</div>
+<script>
+// 계산기 셋 — tripdone.net 과 같은 계산식 (예전 숙소 페이지의 계산기를 그대로 옮김)
+(function(){
+  function g(id){return document.getElementById(id);}
+  function num(id){return Number(g(id).value)||0;}
+  function won(v){return Math.round(v).toLocaleString('ko-KR')+'원';}
+  function fmt(n,d){return n.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});}
+  // 환전 수수료
+  var cur=g('x-cur');
+  function xcalc(){
+    var parts=cur.value.split('|'),unit=parts[0];
+    var k=num('x-krw'),b=num('x-base'),s=num('x-spread'),p=Math.min(100,Math.max(0,num('x-prefer')));
+    if(!b){g('x-rate').textContent='-';return;}
+    var eff=s*(1-p/100),buyRate=b*(1+eff/100),got=k/buyRate,fee=k-(got*b),gotNo=k/(b*(1+s/100)),savedWon=(got-gotNo)*b;
+    // tripdone 과 같은 표시: 소수 둘째 자리 + 통화 코드 (엔화·동은 환율이 100엔·100동 기준이라 받는 외화도 100 단위)
+    var dec=2,u=unit+(unit==='JPY'?' (100엔 단위)':unit==='VND'?' (100동 단위)':'');
+    g('x-rate').textContent=fmt(buyRate,2)+' 원';
+    g('x-fee').textContent=fmt(fee,0)+' 원';
+    g('x-got').textContent=fmt(got,dec)+' '+u;
+    g('x-noprefer').textContent=fmt(gotNo,dec)+' '+u;
+    g('x-saved').textContent=fmt(Math.max(0,savedWon),0)+' 원';
+  }
+  cur.addEventListener('change',function(){g('x-base').value=cur.value.split('|')[1];xcalc();});
+  ['x-krw','x-base','x-spread','x-prefer'].forEach(function(i){g(i).addEventListener('input',xcalc);});
+  // 여행 경비
+  function bcalc(){
+    var p=num('b-p'),n=num('b-n'),days=n+1;
+    var airSum=num('b-air')*p,hotelSum=num('b-hotel')*n,local=(num('b-food')+num('b-move')+num('b-etc'))*p*days,total=airSum+hotelSum+local;
+    g('b-oAir').textContent=won(airSum);g('b-oHotel').textContent=won(hotelSum);g('b-oLocal').textContent=won(local);g('b-oTotal').textContent=won(total);
+    g('b-oPer').textContent=p?won(total/p):'-';g('b-oDay').textContent=days?won(total/days):'-';
+  }
+  ['b-p','b-n','b-air','b-hotel','b-food','b-move','b-etc'].forEach(function(i){g(i).addEventListener('input',bcalc);});
+  // 호텔 총액
+  function hcalc(){
+    var price=num('h-price'),n=num('h-nights'),rooms=num('h-rooms'),tax=num('h-tax'),extra=num('h-extra'),gs=num('h-guests');
+    var sub=price*n*rooms,taxAmt=sub*tax/100,total=sub+taxAmt+extra;
+    g('h-oSub').textContent=won(sub);g('h-oTax').textContent=won(taxAmt);g('h-oExtra').textContent=won(extra);g('h-oTotal').textContent=won(total);
+    g('h-oAvg').textContent=n?won(total/n):'-';g('h-oPer').textContent=gs?won(total/gs):'-';
+    g('h-oDiff').textContent=sub?('+'+Math.round((total-sub)/sub*100)+'% ('+won(total-sub)+')'):'-';
+  }
+  ['h-price','h-nights','h-rooms','h-tax','h-extra','h-guests'].forEach(function(i){g(i).addEventListener('input',hcalc);});
+  xcalc();bcalc();hcalc();
+})();
+</script>
+</body></html>
