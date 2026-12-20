@@ -2467,6 +2467,21 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"
     document.querySelectorAll(row+' .chip').forEach(function(y){y.classList.remove('on');});x.classList.add('on');set(x.dataset[attr]);
     x.scrollIntoView({inline:'center',block:'nearest'});f();};});}
   pick('#cities','c',function(v){C=v;});pick('#themes','t',function(v){T=v;});
+
+  var q=new URLSearchParams(location.search);
+  function clean(t){return t.replace(/[^\uAC00-\uD7A3A-Za-z0-9]/g,'');}
+  function openBy(row,key,attr,set){
+    var want=q.get(key);if(!want)return;
+    want=clean(want);
+    document.querySelectorAll(row+' .chip').forEach(function(x){
+      if(clean(x.textContent)!==want)return;
+      document.querySelectorAll(row+' .chip').forEach(function(y){y.classList.remove('on');});
+      x.classList.add('on');set(x.dataset[attr]);
+    });
+  }
+  openBy('#cities','city','c',function(v){C=v;});
+  openBy('#themes','theme','t',function(v){T=v;});
+  if(q.get('city')||q.get('theme'))f();
 })();
 </script>
 </body></html>
