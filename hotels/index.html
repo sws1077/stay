@@ -2477,6 +2477,10 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"
     document.querySelectorAll(row+' .chip').forEach(function(y){y.classList.remove('on');});x.classList.add('on');set(x.dataset[attr]);
     x.scrollIntoView({inline:'center',block:'nearest'});f();};});}
   pick('#cities','c',function(v){C=v;});pick('#themes','t',function(v){T=v;});
+  // 주소 꼬리표 ?city=도쿄&theme=가성비 로 들어오면 그 칩을 누른 것과 같게 한다 (스레드·인스타 프로필 링크용, 2026-12-23 다시 넣음 — 페이지를 새로 만들면서 빠져 있었다)
+  var q=new URLSearchParams(location.search);
+  function byText(row,v){v=(v||'').replace(/s/g,'');if(!v)return;var hit=null;document.querySelectorAll(row+' .chip').forEach(function(x){if(!hit&&x.textContent.replace(/s/g,'').indexOf(v)>=0)hit=x;});if(hit)hit.onclick();}
+  byText('#cities',q.get('city'));byText('#themes',q.get('theme'));
 })();
 </script>
 </body></html>
